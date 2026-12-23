@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 246" fill="none" stroke="#1b103e" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <clipPath id="heart"><path d="M117 54C90-3 10 16 18 81c5 43 52 82 99 107 45-27 93-67 95-111 3-61-66-77-95-23Z"/></clipPath>
+    <pattern id="mesh" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0 7 7m0-7L0 7" stroke-width="1.4" opacity=".65"/></pattern>
+  </defs>
+  <!-- The emcee's arm and waving glove -->
+  <path d="M81 144Q14 177 28 112" stroke-width="14"/>
+  <path d="M21 120C1 116 3 103 10 102c-8-12 3-17 10-9-4-18 10-19 14-4 4-11 15-7 12 6l-3 13Z" fill="#fffbea"/>
+  <path d="M20 113c3-7 21-11 26-6 7 10-22 21-26 6Z" fill="#b0ceff"/>
+  <g transform="rotate(-11 112 111)">
+    <g clip-path="url(#heart)" stroke="none">
+      <path fill="#ff447b" d="M0 0h225v192H0z"/>
+      <path fill="#f51d62" d="M17 63q41 143 194 20L198 192H0Z"/>
+      <path fill="#ae165e" d="M216 39q-11 84-115 146l23 10 105-52Z"/>
+      <path d="M30 66C50 4 109 45 115 63c41-53 72-31 91-13l5-42H18Z" fill="#ff89ac"/>
+    </g>
+    <path d="M117 54C90-3 10 16 18 81c5 43 52 82 99 107 45-27 93-67 95-111 3-61-66-77-95-23Z"/>
+    <path d="M39 59q5-16 22-17" stroke="#fff" stroke-width="10"/>
+    <circle cx="36" cy="74" r="4.8" fill="#fff" stroke="none"/>
+    <path d="M148 43q10-8 21-6" stroke="#ffdbdf" stroke-width="6"/>
+    <g fill="#1b103e" stroke="none">
+      <ellipse cx="92" cy="89" rx="11" ry="22"/>
+      <ellipse cx="154" cy="89" rx="11" ry="22"/>
+      <path d="M87 78 93 84 81 87Zm62 0 6 6-12 3Z" fill="#fffdeb"/>
+      <path d="M64 108l-6 7m15-7-6 7m108-9-6 7m15-7-6 7" stroke="#ffbed2" stroke-width="4"/>
+    </g>
+    <path d="M92 119q30 8 60-5c-6 43-51 47-60 5Z" fill="#321138" stroke-width="4.5"/>
+    <path d="M103 139q8-13 24-7 11-5 16 0-18 28-40 7Z" fill="#ff7c98" stroke-width="3.5"/>
+    <path d="M90 122q-1-4 4-7m55-3q6 0 6 6" stroke-width="4"/>
+    <!-- Bow tie -->
+    <path fill="#ffbd17" d="M118 178c-14-7-32-24-38-12s-4 38 3 41c10 4 25-9 34-16 12 9 30 21 34 12 4-11 6-29 0-39-6-8-25 7-33 14Z"/>
+    <path d="m92 181 16 3-16 10m47-14-14 5 13 7" fill="#fd8527" stroke-width="3"/>
+    <rect fill="#ffed62" x="105" y="173" width="22" height="23" rx="8" stroke-width="4.5"/>
+  </g>
+  <!-- Chrome microphone -->
+  <g transform="rotate(-29 196 181)">
+    <path d="M184 136h24l-4 91q-8 6-16 0Z" fill="#6467b1"/>
+    <path d="M190 148v69" stroke="#bbcfff" stroke-width="4"/>
+    <circle cx="196" cy="128" r="31" fill="#c1d3fd"/>
+    <circle cx="196" cy="128" r="29" fill="url(#mesh)" stroke="none"/>
+    <path d="M176 114q8-12 23-11" stroke="white" stroke-width="5"/>
+    <rect x="162" y="124" width="68" height="10" rx="5" fill="#8f9bdd" stroke-width="4"/>
+    <path d="M184 162h24"/>
+  </g>
+  <path d="M162 193q-15-3-25-30" stroke-width="14"/>
+  <path d="M151 177q16-18 24-10t-3 23q-13 14-21-13Z" fill="#adc8ff" stroke-width="4"/>
+  <path d="M167 169c-2-15 13-21 21-6 15-11 23 2 18 7 11 1 11 14 5 16 9 5-2 20-15 20-14 9-38-9-29-37Z" fill="#fffef3"/>
+  <path d="M188 163q-8 4-5 10 3 5 10 3-9 4-5 11 2 4 11 2-7 7 0 13m-31-33q5-7 12 0" stroke-width="4"/>
+</svg>
