@@ -1,5 +1,6 @@
-import { assess, inspect, readShare } from "./game.js";
-import { judges, excuses } from "./script.js";
+import { assess, inspect, readShare, remember, retake } from "./game.js";
+import { judges } from "./content/catalog.js";
+import { writer } from "./writer.js";
 import { setupAudio } from "./audio.js";
 import { setupSharing } from "./share.js";
 
@@ -145,12 +146,10 @@ function start(event) {
 }
 
 function appeal() {
-  const pool = excuses[result.duel ? "duel" : result.mode];
+  const reply = writer.respond({ mode: result.mode, duel: result.duel });
   const secret = objections === 2;
   get("excuse-title").textContent = secret ? "製作者、緊急会見" : "異議を受け付けました";
-  get("excuse").querySelector("p").textContent = secret
-    ? "製作者「3回も押されるとは……。ここに、あなたの異議申し立て力を120%と認定します」"
-    : pool[(objections > 2 ? objections - 1 : objections) % pool.length];
+  get("excuse").querySelector("p").textContent = reply;
   objections++;
   audio.play("appeal");
   if (!get("excuse").open) get("excuse").showModal();
@@ -166,6 +165,18 @@ get("home").addEventListener("click", home);
 get("help-button").addEventListener("click", () => get("help").showModal());
 get("appeal").addEventListener("click", appeal);
 get("again").addEventListener("click", appeal);
+get("retake").addEventListener("click", () => {
+  result = retake(result);
+  const bubble = document.querySelector(".comment div");
+  document.querySelectorAll("#scores .title span").forEach((title, i) => {
+    title.textContent = result.players[i].title;
+  });
+  bubble.querySelector("p").textContent = result.line;
+  if (!reduceMotion.matches) {
+    bubble.animate([{ transform: "scale(.95)" }, { transform: "scale(1)" }], { duration: 200 });
+  }
+  audio.play("retake");
+});
 get("share-button").addEventListener("click", () => share(result));
 get("retry").addEventListener("click", () => {
   show("entry");
@@ -197,6 +208,7 @@ function openShared() {
   form.elements.mode.value = shared.mode;
   setDuel(shared.duel);
   // 受け取った名前を次の入力や送信に持ち越さない。
+  remember(shared);
   reveal(shared);
 }
 

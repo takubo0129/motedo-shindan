@@ -125,6 +125,7 @@ export function setupAudio(notify) {
       const notes = {
         roll: [55, 55, 55, 57, 59, 59, 62, 62, 64, 67, 71, 74],
         appeal: [72, 65, 60],
+        retake: [76, 81],
         normal: [64, 67, 72, 79],
         praise: [62, 66, 69, 74, 0, 74, 78, 81, 86],
         insult: [64, 61, 58, 55, 49, 40]

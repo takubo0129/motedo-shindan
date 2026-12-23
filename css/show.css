@@ -312,22 +312,33 @@ h2 { font-size: 22px; line-height: 1.4; }
 .gauge div { transform-origin: left; }
 [data-mode=insult] .gauge div { transform-origin: right; }
 .title { display: flex; align-items: center; gap: 10px; justify-content: center; font-size: 20px; font-weight: 800; }
-.title b { background: var(--yellow); border: 2px solid; border-radius: 8px; padding: 0 8px 2px; font-size: 16px; }
+#scores:not(.versus) .title { flex-wrap: wrap; row-gap: 5px; }
+.title span { text-wrap: balance; overflow-wrap: anywhere; }
+.title b { flex: none; background: var(--yellow); border: 2px solid; border-radius: 8px; padding: 0 8px 2px; font-size: 16px; }
 .comment { margin: 18px 0 0; display: flex; align-items: center; gap: 20px; text-align: left; }
 .comment img { width: 15%; }
 .comment div { flex: 1; background: #fff; border: 2px solid; border-radius: 15px; position: relative; padding: 12px 16px; font-size: 15px; }
 .comment div::before { content: ""; position: absolute; width: 13px; height: 13px; left: -9px; top: calc(50% - 7px); background: white; border: 2px solid; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.comment p { text-wrap: pretty; }
 .comment h3 { font-size: 13px; color: #6840ab; margin-bottom: 3px; }
-.objection { color: #a60e44; padding: 10px 15px; margin: 3px 0 9px; transform: rotate(-3deg); }
+.outtakes { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 5px 0 10px; }
+#retake { color: #502c93; padding: 0 10px; min-height: 44px; font-size: 15px; }
+#retake svg { width: 22px; height: 22px; transform: rotate(-8deg); }
+#retake:hover { text-decoration: underline; }
+.objection { color: #a60e44; padding: 10px 15px; transform: rotate(-3deg); }
 .objection::before, .objection::after { content: ""; width: 3px; border-radius: 2px; height: 15px; background: currentColor; transform: rotate(-26deg); }
 .objection::after { transform: rotate(26deg); }
 .actions, .links { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
 .navigation { margin-top: 14px; display: flex; justify-content: center; gap: 20px; }
 .navigation button { min-height: 44px; padding: 0 10px; font-size: 15px; }
 .navigation button:hover { text-decoration: underline; }
-.versus { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 26px; position: relative; }
+.versus { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); column-gap: 26px; position: relative; }
 .versus::after { content: "VS"; position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%) rotate(-9deg); font: 400 25px var(--display); color: var(--yellow); -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
 .versus article { display: flex; flex-direction: column; padding: 10px 6px; border-radius: 15px; border: 2px solid; background: #ffe2ef; }
+@supports (grid-template-rows: subgrid) {
+  .versus article { display: grid; grid-row: 1 / span 4; grid-template-rows: subgrid; }
+  .versus .title { justify-content: start; }
+}
 .versus article + article { --meter: #4086ff; background: #dbf1ff; }
 .versus .player { flex: 1; font-size: 17px; }
 .versus .score { font-size: clamp(28px, 8vw, 55px); margin-top: 6px; }
@@ -448,6 +459,8 @@ dd { font-weight: 500; }
   .choice { min-height: 103px; font-size: 10px; }
   .choice img { width: 44px; height: 42px; }
   .links button { font-size: 13px; }
+  .outtakes { gap: 2px; }
+  .outtakes button { padding-inline: 6px; font-size: 14px; }
   .privacy { font-size: 14px; }
 }
 @media (max-height: 710px) {

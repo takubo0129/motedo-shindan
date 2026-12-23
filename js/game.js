@@ -1,4 +1,6 @@
-import { judges, ranks } from "./script.js";
+import { judges, catalog, rankFor, broadcastFor } from "./content/catalog.js";
+import { writer } from "./writer.js";
+import { archivedScript } from "./content/archive.js";
 
 const segmenter = typeof Intl.Segmenter === "function"
   ? new Intl.Segmenter("ja", { granularity: "grapheme" }) : null;
@@ -27,77 +29,102 @@ function points(key) {
   return (value >>> 0) % 101;
 }
 
-export function assess(mode, names) {
-  const scores = names.map(name => {
-    if (mode === "praise") return 120;
-    if (mode === "insult") return -120;
-    return points(inspect(name).key);
-  });
-  return describe(mode, scores, names);
+function scoreFor(mode, name) {
+  return judges[mode].score ?? points(inspect(name).key);
 }
 
-function describe(mode, scores, names = [], lineIndex = 0) {
-  const duel = scores.length === 2;
+function secretFor(key) {
+  if (["takubo", "takubo0129", "たくぼ", "タクボ"].includes(key)) return "creator";
+  if (key === "モテ度tv" || key === "もてび") return "studio";
+  return null;
+}
+
+// 再生時にもモード、得点帯、台本の組を検査。URLから自由文を台詞として読まない。
+function resolveScript(mode, scores, take) {
+  if (take.picks.length !== scores.length) return null;
+  const groups = take.picks.map(({ group }, i) => {
+    const band = catalog[mode].find(item => item.id === group);
+    if (mode === "normal" && band !== rankFor(scores[i])) return null;
+    return band;
+  });
+  if (groups.some((band, i) => !band || !Object.hasOwn(band.titles, take.picks[i].title))) return null;
+  const titles = groups.map((band, i) => band.titles[take.picks[i].title]);
+  const script = scores.length === 2 ? broadcastFor(scores) : groups[0];
+  if (!Object.hasOwn(script.lines, take.line)) return null;
+  return { titles, line: script.lines[take.line] };
+}
+
+function describe(mode, scores, names, take) {
   const judge = judges[mode];
-  const verdicts = scores.map(score => judge.lines ? judge : ranks.find(item => score >= item.min));
-  const players = scores.map((score, i) => {
-    const { rank, title } = verdicts[i];
-    const name = names[i] || (duel ? (i + 1) + "人目" : "ゲスト");
-    return { name, score, rank, title };
-  });
-  let headline = judge.label + "審査結果";
-  let line;
-  let winner = -1;
-  let special = false;
+  const duel = scores.length === 2;
+  const key = names.length === 1 ? inspect(names[0]).key : "";
+  const secret = secretFor(key);
+  const script = take.picks
+    ? resolveScript(mode, scores, take)
+    : archivedScript(mode, scores, key ? points(key + "！") : take.legacy, secret);
+  if (!script) return null;
 
+  const players = scores.map((score, i) => ({
+    name: names[i] || (duel ? (i + 1) + "人目" : "ゲスト"),
+    score, rank: judge.rank ?? rankFor(score).rank, title: script.titles[i]
+  }));
+  let headline = judge.label + "審査結果";
+  let winner = -1;
   if (duel) {
-    const gap = Math.abs(scores[0] - scores[1]);
-    if (gap === 0) {
-      headline = "引き分け！";
-      line = "ぴったり同点！ トロフィーはひとつなので、月・水・金と火・木・土で。日曜は製作者に貸して。";
-    } else {
-      winner = scores[0] > scores[1] ? 0 : 1;
-      headline = (winner + 1) + "人目の勝利！";
-      if (gap === 1) line = "わずか1%差！ 判定写真の端に、製作者の指がちょっと写り込んでいます。";
-      else if (gap < 10) line = "その差" + gap + "%！ 決め手は、名前を呼んだときの審査員のまばたきの回数です。";
-      else if (gap < 40) line = gap + "%差で決着！ なお、ふたりの名前を並べたら相合い傘が描きやすかったです。";
-      else line = "まさかの" + gap + "%差！ 得点板を傾けた犯人を捜しています。製作者、ちょっと楽屋まで。";
-    }
-  } else {
-    const key = names.length ? inspect(names[0]).key : "";
-    const { lines } = verdicts[0];
-    if (key) lineIndex = points(key + "！") % lines.length;
-    line = lines[lineIndex] || lines[0];
-    if (["takubo", "takubo0129", "たくぼ", "タクボ"].includes(key)) {
-      headline = "緊急・製作者登場！";
-      line = "あっ、製作者だ！ 自分の名前だけ高得点にするボタン、昨日スタッフが外しておきました。";
-      special = true;
-    } else if (key === "モテ度tv" || key === "もてび") {
-      headline = "放送終了後の楽屋";
-      line = "シーッ！ 審査員が着ぐるみを脱いでいます。中からひとまわり小さい審査員が出てきました。";
-      special = true;
-    }
-  }
-  return { mode, players, duel, judge, headline, winner, line, lineIndex, special, named: names.length > 0 };
+    if (scores[0] !== scores[1]) winner = scores[0] > scores[1] ? 0 : 1;
+    headline = winner === -1 ? "引き分け！" : (winner + 1) + "人目の勝利！";
+  } else if (secret === "creator") headline = "緊急・製作者登場！";
+  else if (secret === "studio") headline = "放送終了後の楽屋";
+
+  return {
+    mode, players, duel, judge, headline, winner, line: script.line,
+    take: take.picks ? take : { legacy: script.index }, special: Boolean(secret), named: Boolean(names.length)
+  };
 }
 
-// 匿名リンクに載せるのはモード、点数、台本番号だけ。名前や採点キーは渡さない。
+// 前の結果について覚えるのは台詞と称号だけ。共有のプレビューや復元は抽選を消費しない。
+let previous;
+export function remember(result) {
+  previous = { titles: result.players.map(player => player.title), line: result.line };
+}
+
+function record(mode, scores, names) {
+  const take = writer.select({ mode, scores, previous });
+  const result = describe(mode, scores, names, take);
+  remember(result);
+  return result;
+}
+
+export function assess(mode, names) {
+  return record(mode, names.map(name => scoreFor(mode, name)), names);
+}
+
+export function retake(result) {
+  const names = result.named ? result.players.map(p => p.name) : [];
+  return record(result.mode, result.players.map(p => p.score), names);
+}
+
 export function shareData(result, include, page) {
-  const { mode, players, duel, special } = result;
+  const { mode, players, duel, take } = result;
   const scores = players.map(p => p.score);
-  const named = result.named && include;
-  const lineIndex = special ? 0 : result.lineIndex;
-  const preview = named ? result : describe(mode, scores, [], lineIndex);
+  const names = include && result.named ? players.map(p => p.name) : [];
+  const preview = describe(mode, scores, names, take);
   const url = new URL(page);
   url.search = "";
   const params = new URLSearchParams({ v2: mode, score: scores.join(",") });
-  if (named) players.forEach(p => params.append("name", p.name));
-  if (!named && !duel) params.set("line", String(lineIndex));
+  if (take.picks) {
+    params.set("take", take.picks.map(p => p.group + "." + p.title).join(","));
+    params.set("line", take.line);
+  } else if (!names.length) params.set("line", String(take.legacy));
+  names.forEach(name => params.append("name", name));
   url.hash = params.toString();
   const summary = preview.players.map(p =>
-    (named ? p.name + "さん " : "") + p.score + "%「" + p.title + "」"
+    (preview.named ? p.name + "さん " : "") + p.score + "%「" + p.title + "」"
   ).join(" vs ");
-  const text = (duel ? "モテ度対決！ " : "モテ度は… ") + summary + "\n#名前モテ診断 #モテ度TV";
+  const message = summary + "\n" + preview.line;
+  const full = (duel ? "モテ度対決！ " : "モテ度は… ") + message + "\n#名前モテ診断 #モテ度TV";
+  // 長い名前の対決では、点数・称号・実況を優先して見出しとタグを省く。
+  const text = characters(full).length > 126 ? message : full;
   return { url: url.href, text, preview };
 }
 
@@ -110,12 +137,22 @@ export function readShare(hash) {
   const scores = raw.split(",").map(Number);
   if (mode === "normal") {
     if (scores.some(n => n < 0 || n > 100)) return null;
-  } else if (scores.length !== 1 || scores[0] !== (mode === "praise" ? 120 : -120)) return null;
-  const names = params.getAll("name");
-  if (names.length) {
-    if (names.length !== scores.length || names.some(n => inspect(n).error)) return null;
-    return assess(mode, names.map(n => inspect(n).name));
-  }
+  } else if (scores.length !== 1 || scores[0] !== judges[mode].score) return null;
+  const inputs = params.getAll("name").map(inspect);
+  if (inputs.length && (inputs.length !== scores.length ||
+      inputs.some((p, i) => p.error || scoreFor(mode, p.name) !== scores[i]))) return null;
+  const names = inputs.map(p => p.name);
   const line = params.get("line");
-  return describe(mode, scores, [], /^\d$/.test(line) ? Number(line) : 0);
+  if (!params.has("take")) {
+    const legacy = /^\d$/.test(line) ? Number(line) : 0;
+    return describe(mode, scores, names, { legacy });
+  }
+
+  const rawTake = params.get("take").split(",");
+  if (!/^[1-9]\d*$/.test(line) || rawTake.some(t => !/^[a-z0-9]+\.[1-9]\d*$/.test(t))) return null;
+  const picks = rawTake.map(t => {
+    const [group, title] = t.split(".");
+    return { group, title };
+  });
+  return describe(mode, scores, names, { picks, line });
 }

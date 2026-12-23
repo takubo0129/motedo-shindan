@@ -3,6 +3,9 @@ import { readFile } from "node:fs/promises";
 
 test.beforeEach(async ({ page, baseURL }) => {
   page.on("pageerror", error => { throw error; });
+  page.on("requestfailed", request => {
+    if (request.resourceType() === "script") throw Error(request.url() + " " + request.failure().errorText);
+  });
   // 外部へのアクセスをテストでも禁止する。
   await page.route("**/*", route => {
     const url = route.request().url();
@@ -212,4 +215,72 @@ test("スマホとPCで長い名前や両極端の得点に横スクロールが
     await fits();
     await page.locator("#home").click();
   }
+});
+
+test("各モードと対決で別テイクした台詞・称号が投稿文、カード、URLに一致", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.captions = [];
+    const original = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+      window.captions.push(text);
+      return original.call(this, text, ...rest);
+    };
+    Object.defineProperty(navigator, "share", { value: async data => { window.sent = data; } });
+  });
+  await page.goto("/");
+  const line = page.locator(".comment p");
+  const titles = page.locator("#scores .title span");
+  for (const mode of ["normal", "praise", "insult", "duel"]) {
+    if (mode === "duel") {
+      await page.locator("#duel").click();
+      await page.fill("#first", "試験太郎");
+      await page.fill("#second", "試験次郎");
+      await page.locator(".launch").click();
+    } else await diagnose(page, mode, "試験太郎");
+    await expect(page.locator("#results")).toBeVisible();
+    const scores = await page.locator(".score").evaluateAll(nodes =>
+      nodes.map(node => node.getAttribute("aria-label").replace("モテ度 ", "").replace("-", "−")));
+    await expect(page.locator(".score")).toHaveText(scores);
+    const first = await line.innerText();
+    const initial = await titles.allTextContents();
+    await page.locator("#retake").click();
+    const recorded = await line.innerText();
+    const current = await titles.allTextContents();
+    expect(recorded).not.toBe(first);
+    current.forEach((value, i) => expect(value).not.toBe(initial[i]));
+    await expect(page.locator(".score")).toHaveText(scores);
+    await page.locator("#appeal").click();
+    const reply = page.locator("#excuse p");
+    const original = await reply.innerText();
+    await page.locator("#again").click();
+    await expect(reply).not.toHaveText(original);
+    await page.locator("#excuse .close").click();
+    await page.evaluate(() => { window.captions = []; });
+    await page.locator("#share-button").click();
+    await page.locator("#native").click();
+    const { sent, captions } = await page.evaluate(() => ({ sent: window.sent, captions: window.captions }));
+    expect(decodeURIComponent(sent.url) + sent.text + captions).not.toContain("試験太郎");
+    expect(sent.text).toContain(recorded);
+    expect(captions.join("")).toContain(recorded);
+    for (const value of current) {
+      expect(sent.text).toContain(value);
+      expect(captions).toContain("「" + value + "」");
+    }
+    await page.goto(sent.url);
+    await expect(page.locator("#share")).toBeHidden();
+    await expect(line).toHaveText(recorded);
+    await expect(titles).toHaveText(current);
+    await expect(page.locator(".score")).toHaveText(scores);
+    await page.locator("#home").click();
+  }
+});
+
+
+test("長い称号が片側だけ折り返す対決でもゲージを同じ高さにする", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/#v2=normal&score=100,72&take=ss.1,a.2&line=1");
+  await expect(page.locator(".score")).toHaveText(["100%", "72%"]);
+  const positions = await page.locator(".gauge").evaluateAll(nodes =>
+    nodes.map(node => node.getBoundingClientRect().top));
+  expect(positions[0]).toBeCloseTo(positions[1]);
 });

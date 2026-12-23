@@ -56,7 +56,16 @@ test("匿名URLには個人名や前のクエリを含めず、同じ診断を�
   const hidden = assess("normal", ["たくぼ"]);
   const anon = read(shareData(hidden, false, page).url);
   assert.equal(anon.special, false);
-  assert.notEqual(anon.line, hidden.line);
+  assert.notEqual(anon.headline, hidden.headline);
+  assert.equal(anon.line, hidden.line);
+  assert.doesNotMatch(anon.line, /製作者登場/);
+
+  // Ver.2.0では専用台詞そのものが名前のヒントなので匿名化時に取り除く。
+  const legacy = readShare("#v2=normal&score=88&name=たくぼ");
+  assert.ok(legacy.special);
+  const masked = read(shareData(legacy, false, page).url);
+  assert.equal(masked.special, false);
+  assert.notEqual(masked.line, legacy.line);
 });
 
 test("対決はふたりとも匿名、または明示的にふたりを掲載", () => {

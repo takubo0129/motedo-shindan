@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#361787">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="名前ひとつで、モテ度はまさかの−120%から120%まで。個性派審査員に判定を任せて、友だちとモテ度対決！">
-  <title>製作者炎上不可避！名前モテ診断ツール Ver.2.0｜モテ度TV</title>
+  <title>製作者炎上不可避！名前モテ診断ツール Ver.2.1｜モテ度TV</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/mplus.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/show.css">
@@ -25,6 +25,7 @@
     <symbol id="icon-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="3.5"/></symbol>
     <symbol id="icon-cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
     <symbol id="icon-home" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8m-17-2v12h5v-6h4v6h5V9"/></symbol>
+    <symbol id="icon-slate" viewBox="0 0 24 24"><path d="m2 6 18-4 1 4-18 4zm1 4h18v11H3zm4-5 3 3m3-4 3 3m-7 7h6"/></symbol>
     <symbol id="icon-again" viewBox="0 0 24 24"><path d="M3 4v7h7m-7 0a9 9 0 1 1 2 7"/></symbol>
     <symbol id="icon-share" viewBox="0 0 24 24"><path d="M12 15V2L7 7m5-5 5 5M5 11H3v10h18V11h-2"/></symbol>
     <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 2v13l-5-5m5 5 5-5M3 16v5h18v-5"/></symbol>
@@ -37,7 +38,7 @@
     <div class="audience"></div><div class="sparks"></div>
   </div>
   <header>
-    <a class="brand" href="./" id="brand" aria-label="モテ度TV トップへ"><img width="46" height="44" src="assets/logo.svg" alt=""><span>モテ度TV</span><small>Ver.2.0</small></a>
+    <a class="brand" href="./" id="brand" aria-label="モテ度TV トップへ"><img width="46" height="44" src="assets/logo.svg" alt=""><span>モテ度TV</span><small>Ver.2.1</small></a>
     <div class="tools">
       <div class="sound-control">
         <button type="button" id="audio-button" class="tool" aria-pressed="false" aria-label="音声"><svg><use href="#icon-mute"/></svg>音声 <span>OFF</span></button>
@@ -112,9 +113,12 @@
       <div id="scores"></div>
       <div class="comment">
         <img class="judge" alt="">
-        <div><h3></h3><p></p></div>
+        <div><h3></h3><p aria-live="polite"></p></div>
       </div>
-      <button class="objection" id="appeal" type="button" aria-haspopup="dialog"><svg><use href="#icon-complain"/></svg>異議あり！</button>
+      <div class="outtakes">
+        <button class="objection" id="appeal" type="button" aria-haspopup="dialog"><svg><use href="#icon-complain"/></svg>異議あり！</button>
+        <button type="button" id="retake" title="点数はそのまま、称号とコメントを引き直す"><svg><use href="#icon-slate"/></svg>別テイク</button>
+      </div>
       <div class="actions">
         <button type="button" class="primary" id="share-button" aria-haspopup="dialog"><svg><use href="#icon-share"/></svg>結果をシェア・保存</button>
         <button type="button" class="secondary" id="retry"><svg><use href="#icon-again"/></svg><span>もう一度診断</span></button>
@@ -140,7 +144,7 @@
     <h2 id="help-title">モテ度TVの遊び方</h2>
     <p>名前を入れて、審査員を選んだら収録スタート！ ニックネームや絵文字も歓迎です。</p>
     <dl>
-      <dt><img src="assets/normal.svg" alt="">ノーマル</dt><dd>モテビが0〜100%で採点。同じ名前なら何度やっても同じ点数です。</dd>
+      <dt><img src="assets/normal.svg" alt="">ノーマル</dt><dd>モテビが0〜100%で採点。同じ名前なら点数は固定。「別テイク」で称号とひとことだけ引き直せます。</dd>
       <dt><img src="assets/praise.svg" alt="">接待</dt><dd>ホメ星が全力でヨイショ。満点の壁は、すでに撤去しました。</dd>
       <dt><img src="assets/insult.svg" alt="">辛辣</dt><dd>デビ辛がマイナス査定。苦情は結果画面の「異議あり！」まで。</dd>
       <dt><svg><use href="#icon-battle"/></svg>モテ度対決</dt><dd>ふたりの名前で得点勝負。審査員は公平なはずのモテビです。</dd>

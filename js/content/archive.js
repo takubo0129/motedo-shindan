@@ -1,5 +1,6 @@
+// Ver.2.0 の既存リンクの復元専用。当時の番号と順序を固定する。
 // 番組の台本。ノーマルは点数の下限が高い順。
-export const ranks = [
+const ranks = [
   [100, "SS", "全人類の片想い", [
     "満点の札が足りません！ 裏返したら製作者の婚活プロフィールでした。映すな！",
     "客席が全員立ちました。審査員もです。座ったままなのは、腰を抜かした製作者だけです。"
@@ -60,7 +61,7 @@ export const ranks = [
   ]]
 ].map(([min, rank, title, lines]) => ({ min, rank, title, lines }));
 
-export const judges = {
+const judges = {
   normal: { label: "ノーマル", name: "モテビ", cue: "客席のトキメキを集計中…" },
   praise: {
     label: "接待", name: "ホメ星", cue: "満点の上に増築中…",
@@ -96,26 +97,24 @@ export const judges = {
   }
 };
 
-export const excuses = {
-  normal: [
-    "製作者「採点には最新のAIを使用しています。あみだくじ（A）一発（I）です」",
-    "審査員「再審の結果、得点板を少し上に移動しました。点数、上がったでしょ？」",
-    "製作者「母にも試してもらいました。今、母からも異議が届いています」",
-    "審査員「不服とのことなので、製作者の点数を代わりに10点下げました」"
-  ],
-  praise: [
-    "製作者「120点じゃ足りない？ ですよね！ 得点板の右に余白を発注しました！」",
-    "ホメ星「謙虚さまでお持ちとは！ ちょっと待って、もう一度スタンディングオベーション！」",
-    "製作者「百二十という数字のほうから、お名前に近づきたいと申し出がありまして」"
-  ],
-  insult: [
-    "製作者「マイナスを二本重ねてプラスにする予定でした。一本、寝坊です」",
-    "デビ辛「苦情は製作者へ転送した。製作者からは留守番電話へ転送された」",
-    "製作者「深く反省し、ただいま土下座の角度を120度まで調整中です」"
-  ],
-  duel: [
-    "製作者「ビデオ判定を導入しました。録画されていたのは、僕が電卓をたたく姿です」",
-    "モテビ「引き分けにすれば丸く収まると言ったのに、製作者がドラマを欲しがりました」",
-    "製作者「両者の点数を公平に10倍してみました。順位は変わりませんでした」"
-  ]
-};
+// 記名リンクは当時、名前から点数とは別のハッシュで台詞を選んでいた。
+export function archivedScript(mode, scores, index, secret) {
+  const judge = judges[mode];
+  const bands = scores.map(score => judge.lines ? judge : ranks.find(item => score >= item.min));
+  const titles = bands.map(band => band.title);
+  const lines = bands[0].lines;
+  let line = lines[index % lines.length];
+  if (scores.length === 2) {
+    const gap = Math.abs(scores[0] - scores[1]);
+    if (gap === 0) line = "ぴったり同点！ トロフィーはひとつなので、月・水・金と火・木・土で。日曜は製作者に貸して。";
+    else if (gap === 1) line = "わずか1%差！ 判定写真の端に、製作者の指がちょっと写り込んでいます。";
+    else if (gap < 10) line = "その差" + gap + "%！ 決め手は、名前を呼んだときの審査員のまばたきの回数です。";
+    else if (gap < 40) line = gap + "%差で決着！ なお、ふたりの名前を並べたら相合い傘が描きやすかったです。";
+    else line = "まさかの" + gap + "%差！ 得点板を傾けた犯人を捜しています。製作者、ちょっと楽屋まで。";
+  } else if (secret === "creator") {
+    line = "あっ、製作者だ！ 自分の名前だけ高得点にするボタン、昨日スタッフが外しておきました。";
+  } else if (secret === "studio") {
+    line = "シーッ！ 審査員が着ぐるみを脱いでいます。中からひとまわり小さい審査員が出てきました。";
+  }
+  return { titles, line, index: secret ? 0 : index % lines.length };
+}
