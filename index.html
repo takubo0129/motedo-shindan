@@ -1,187 +1,176 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <title>製作者炎上不可避！名前モテ診断ツール ver1.1</title>
-  <style>
-    body {
-      font-family: 'Arial', sans-serif;
-      text-align: center;
-      padding: 40px;
-      transition: background 0.5s ease;
-    }
-    h1 {
-      font-size: 32px;
-      color: #ff69b4;
-      margin-bottom: 30px;
-    }
-    #nameInput {
-      width: 60%;
-      padding: 15px;
-      font-size: 20px;
-      border-radius: 10px;
-      border: 2px solid #ccc;
-    }
-    #modeButtons {
-      margin-top: 20px;
-    }
-    #modeButtons button {
-      font-size: 16px;
-      padding: 10px 20px;
-      margin: 5px;
-      border: none;
-      border-radius: 8px;
-      color: white;
-      cursor: pointer;
-    }
-    #modeButtons button:nth-child(1) { background-color: #4682b4; }
-    #modeButtons button:nth-child(2) { background-color: #ff69b4; }
-    #modeButtons button:nth-child(3) { background-color: #9370db; }
-    #diagnoseBtn {
-      margin-top: 30px;
-      padding: 15px 30px;
-      font-size: 22px;
-      background: linear-gradient(to right, #ffb6c1, #ffa07a);
-      border: none;
-      border-radius: 30px;
-      color: white;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-      cursor: pointer;
-    }
-    #result {
-      margin-top: 40px;
-      font-size: 24px;
-      background-color: rgba(255,240,245,0.9);
-      padding: 30px;
-      border: 2px dashed #ffb6c1;
-      border-radius: 20px;
-      color: #8b008b;
-      width: 80%;
-      margin-left: auto;
-      margin-right: auto;
-      white-space: pre-wrap;
-    }
-    #shareBtn {
-      margin-top: 20px;
-      font-size: 16px;
-      padding: 10px 20px;
-      border-radius: 10px;
-      background-color: #1da1f2;
-      color: white;
-      border: none;
-      cursor: pointer;
-    }
-    body.normal-mode {
-      background: url('bg_normal.png') no-repeat center center fixed;
-      background-size: cover;
-    }
-    body.praise-mode {
-      background: url('bg_praise.png') no-repeat center center fixed;
-      background-size: cover;
-    }
-    body.insult-mode {
-      background: url('bg_insult.png') no-repeat center center fixed;
-      background-size: cover;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#361787">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="名前ひとつで、モテ度はまさかの−120%から120%まで。個性派審査員に判定を任せて、友だちとモテ度対決！">
+  <title>製作者炎上不可避！名前モテ診断ツール Ver.2.0｜モテ度TV</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/mplus.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/show.css">
+  <script type="module" src="js/app.js"></script>
 </head>
-<body class="normal-mode">
-  <h1>製作者炎上不可避！<br>名前モテ診断ツール ver1.1</h1>
-  <input type="text" id="nameInput" placeholder="あなたの名前を入力">
-  <div id="modeButtons">
-    <button onclick="setMode('normal')">ノーマルモード</button>
-    <button onclick="setMode('praise')">接待モード</button>
-    <button onclick="setMode('insult')">辛辣モード</button>
+<body data-mode="normal" data-screen="entry">
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="icon-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></symbol>
+    <symbol id="icon-battle" viewBox="0 0 24 24"><path d="m14 17-11-11V3h3l11 11m2-2-7 7m4-3 5 5m-1 0 1-1M14 6l3-3h4v4l-3 3M5 12l7 7m-2-2-3-3m1 2-5 5m0-1 1 1"/></symbol>
+    <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13-1q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="icon-mute" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Zm14 0 6 6m0-6-6 6"/></symbol>
+    <symbol id="icon-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9q0-3 3-3c4 0 4 4.5 1 5.5q-1 .5-1 2m0 3.5v.2"/></symbol>
+    <symbol id="icon-pencil" viewBox="0 0 24 24"><path d="m3 21 1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20Zm12-16 4 4M4 16l4 4"/></symbol>
+    <symbol id="icon-game" viewBox="0 0 24 24"><path d="M8 6h8q4 0 5 5l1 6c0 4-4 4-6-1H8c-2 5-6 5-6 1l1-6q1-5 5-5Zm-2 5h4m-2-2v4m7-1h.1m2.8-2h.1"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke-width="4"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="3.5"/></symbol>
+    <symbol id="icon-cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8m-17-2v12h5v-6h4v6h5V9"/></symbol>
+    <symbol id="icon-again" viewBox="0 0 24 24"><path d="M3 4v7h7m-7 0a9 9 0 1 1 2 7"/></symbol>
+    <symbol id="icon-share" viewBox="0 0 24 24"><path d="M12 15V2L7 7m5-5 5 5M5 11H3v10h18V11h-2"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 2v13l-5-5m5 5 5-5M3 16v5h18v-5"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></symbol>
+    <symbol id="icon-complain" viewBox="0 0 24 24"><path d="M21 5q0-2-3-2H5Q2 3 2 6v9q0 2 3 2h2v5l6-5h5q3 0 3-3ZM12 7v3m0 3v.1"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 21C-8 10 6-3 12 6 18-3 32 10 12 21Z" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+  <div class="set" aria-hidden="true">
+    <div class="rays"></div><div class="lights"></div><div class="dots"></div>
+    <div class="audience"></div><div class="sparks"></div>
   </div>
-  <button id="diagnoseBtn">診断する！</button>
-  <p id="result">ここに結果が表示されます。</p>
-  <button id="shareBtn">結果をXでシェア</button>
-  <audio id="starSound" src="https://soundeffect-lab.info/sound/anime/mp3/shine1.mp3" preload="auto"></audio>
-  <audio id="bgm" preload="auto" loop></audio>
-  <script>
-    let mode = "normal";
-    const bgm = document.getElementById("bgm");
-    const bgmSources = {
-      normal: "bgm_normal.mp3",
-      praise: "bgm_praise.mp3",
-      insult: "bgm_insult.mp3"
-    };
-    function playStarSound() {
-      const sound = document.getElementById("starSound");
-      sound.currentTime = 0;
-      sound.play().catch(() => {});
-    }
-    function changeBGM(modeKey) {
-      bgm.pause();
-      bgm.src = bgmSources[modeKey];
-      bgm.currentTime = 0;
-      bgm.volume = 1.0;
-      bgm.play().then(() => {
-        console.log("🎶 BGM再生成功");
-      }).catch((e) => {
-        console.error("❌ BGM再生エラー:", e);
-        alert("ブラウザが再生をブロックしています！");
-      });
-    }
-    function setMode(selectedMode) {
-      mode = selectedMode;
-      document.body.className = "";
-      document.body.classList.add(mode + "-mode");
-      playStarSound();
-      changeBGM(mode);
-    }
-    function diagnose() {
-      const name = document.getElementById("nameInput").value.trim();
-      const result = document.getElementById("result");
-      if (!name) {
-        result.innerText = "名前を入力してください！";
-        return;
-      }
-      let score;
-      if (mode === "normal") {
-        score = Math.floor(Math.random() * 101);
-      } else if (mode === "praise") {
-        score = 120;
-      } else if (mode === "insult") {
-        score = -120;
-      }
-      let comment = "";
-      let rank = "";
-      if (score === 120) {
-        rank = "🌟超絶神モテ🌟";
-        comment = "う、うわぁ!‼️‼️ダメだ‼️💕画面をまともに見れない‼️……魅力的すぎる‼️🫣💖心拍数が……❤️‍🔥( ﾟ∀ﾟ):∵ｸﾞﾊｯ!!…（尊死）。";
-      } else if (score === -120) {
-        rank = "👿地獄モテ封印👿";
-        comment = "改名しよ。以上。";
-      } else {
-        if (score >= 91) { rank = "絶モテ"; comment = "え、逆になんか言うことある？もういいよ。神なんだから。"; }
-        else if (score >= 81) { rank = "爆モテ"; comment = "世間は許してくれやぁせぇよ……（♡）"; }
-        else if (score >= 71) { rank = "激モテ"; comment = "ﾄｩﾝｸ……あ、危ねぇ落ちるとこだった…（汗）"; }
-        else if (score >= 61) { rank = "超モテ"; comment = "いや、この数字は勝ち組な？君まだ余力残してるでしょ？"; }
-        else if (score >= 51) { rank = "モテモテ"; comment = "半分超えてんだよ？普通に喜びなぁ？"; }
-        else if (score >= 41) { rank = "まぁモテ"; comment = "まぁ、名前だけで診断とか無理だからマジで。全然気にしなくていいよ。※矛先は開発者へ"; }
-        else if (score >= 31) { rank = "ちょいモテ"; comment = "いやぁ、人って結局中身だから……中身！心配しなくていいからね！"; }
-        else if (score >= 21) { rank = "ほぼモテ"; comment = "まぁ……あれよな？本気出してないだけだもんな……（小声）"; }
-        else if (score >= 11) { rank = "これからモテ"; comment = "気にするな！開発者が全て悪いからな！今から殴りに行ってくる！"; }
-        else if (score >= 1) { rank = "きっとモテ"; comment = "うん……。えーと…ひとつ言えるのは、開発者が1番モテないよね!!!!（圧）"; }
-        else { rank = "きっとモテ"; comment = "うん……えっと、なんだろう……ホントごめんね。マジで……。うん……ホントに……。"; }
-      }
-      result.innerText = `${name}さんのモテ度は… ${score}%！\n診断結果：『${rank}』\n${comment}`;
-    }
-    document.getElementById("diagnoseBtn").addEventListener("click", diagnose);
-    document.getElementById("shareBtn").addEventListener("click", function () {
-      const text = document.getElementById("result").innerText;
-      const url = location.href;
-      const shareURL = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
-      window.open(shareURL, "_blank");
-    });
-  </script>
-  <!-- BGM用のaudioタグ -->
-<audio id="bgm" src="bgm_normal.mp3"></audio>
-
-<!-- JavaScriptを読み込む -->
-<script src="main.js"></script>
-
+  <header>
+    <a class="brand" href="./" id="brand" aria-label="モテ度TV トップへ"><img width="46" height="44" src="assets/logo.svg" alt=""><span>モテ度TV</span><small>Ver.2.0</small></a>
+    <div class="tools">
+      <div class="sound-control">
+        <button type="button" id="audio-button" class="tool" aria-pressed="false" aria-label="音声"><svg><use href="#icon-mute"/></svg>音声 <span>OFF</span></button>
+        <button type="button" id="volume-button" class="tool" hidden aria-label="音量を調整" aria-controls="mixer" aria-expanded="false"><svg><use href="#icon-arrow"/></svg></button>
+        <div id="mixer" hidden>
+          <label for="volume">音量 <output for="volume">35%</output></label>
+          <input type="range" id="volume" min="0" max="100" value="35">
+        </div>
+      </div>
+      <button type="button" id="help-button" class="tool" aria-haspopup="dialog"><svg><use href="#icon-question"/></svg>遊び方</button>
+    </div>
+  </header>
+  <main>
+    <div class="hero">
+      <img class="host" src="assets/host.svg" alt="">
+      <h1><img src="assets/title.svg" alt="製作者炎上不可避！名前モテ診断"></h1>
+      <img class="devil" src="assets/devil.svg" alt="">
+    </div>
+    <section id="entry" class="panel">
+      <div class="tabs" role="group" aria-label="遊び方を選択">
+        <button type="button" aria-pressed="true" id="solo"><svg><use href="#icon-person"/></svg>ひとりで診断</button>
+        <button type="button" aria-pressed="false" id="duel"><svg><use href="#icon-battle"/></svg>モテ度対決</button>
+      </div>
+      <form id="entry-form" novalidate>
+        <div class="fields">
+          <div>
+            <label for="first"><svg><use href="#icon-pencil"/></svg><span>名前を入力</span></label>
+            <div class="input-box">
+              <input type="text" id="first" required placeholder="ニックネームでもOK！" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="size1 error1">
+              <span id="size1">0 / 20</span>
+            </div>
+            <p id="error1" class="error" role="alert"></p>
+          </div>
+          <div id="opponent" hidden>
+            <label for="second"><svg><use href="#icon-pencil"/></svg>2人目の名前</label>
+            <div class="input-box">
+              <input type="text" id="second" required placeholder="対戦相手の名前" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="size2 error2">
+              <span id="size2">0 / 20</span>
+            </div>
+            <p id="error2" class="error" role="alert"></p>
+          </div>
+        </div>
+        <fieldset id="modes">
+          <legend><svg><use href="#icon-game"/></svg>審査モードを選択</legend>
+          <div class="options">
+            <label class="choice normal">
+              <input type="radio" value="normal" name="mode" checked>
+              <span class="tick"><svg><use href="#icon-check"/></svg></span>
+              <img src="assets/normal.svg" alt=""><b>ノーマル</b><span>真剣に審査！</span>
+            </label>
+            <label class="choice praise">
+              <input type="radio" value="praise" name="mode">
+              <span class="tick"><svg><use href="#icon-check"/></svg></span>
+              <img src="assets/praise.svg" alt=""><b>接待</b><span>ベタ褒め確定！</span>
+            </label>
+            <label class="choice insult">
+              <input type="radio" value="insult" name="mode">
+              <span class="tick"><svg><use href="#icon-check"/></svg></span>
+              <img src="assets/insult.svg" alt=""><b>辛辣</b><span>毒舌注意！</span>
+            </label>
+          </div>
+        </fieldset>
+        <p class="duel-rules" hidden>ふたりともノーマルモードで真剣勝負！</p>
+        <button class="primary launch" type="submit"><svg class="love"><use href="#icon-heart"/></svg><span>診断スタート！</span><svg class="go"><use href="#icon-arrow"/></svg></button>
+      </form>
+    </section>
+    <section class="panel waiting" hidden id="waiting" role="status" tabindex="-1">
+      <img class="judge" alt=""><h2></h2><div class="loading"></div>
+    </section>
+    <section class="panel results" hidden id="results" aria-labelledby="headline">
+      <h2 id="headline" tabindex="-1"></h2>
+      <div id="scores"></div>
+      <div class="comment">
+        <img class="judge" alt="">
+        <div><h3></h3><p></p></div>
+      </div>
+      <button class="objection" id="appeal" type="button" aria-haspopup="dialog"><svg><use href="#icon-complain"/></svg>異議あり！</button>
+      <div class="actions">
+        <button type="button" class="primary" id="share-button" aria-haspopup="dialog"><svg><use href="#icon-share"/></svg>結果をシェア・保存</button>
+        <button type="button" class="secondary" id="retry"><svg><use href="#icon-again"/></svg><span>もう一度診断</span></button>
+      </div>
+      <div class="navigation">
+        <button type="button" id="back"><svg><use href="#icon-game"/></svg><span>モードを変更</span></button>
+        <button type="button" id="home"><svg><use href="#icon-home"/></svg>トップへ</button>
+      </div>
+    </section>
+    <footer>※ この診断はエンタメです。科学的根拠はありません。</footer>
+    <noscript>診断にはJavaScriptを有効にしてください。</noscript>
+  </main>
+  <template id="score-template">
+    <article>
+      <h3 class="player"></h3>
+      <div class="score"><strong>0</strong><span>%</span></div>
+      <div class="gauge" aria-hidden="true"><div></div></div>
+      <div class="title"><b></b><span></span></div>
+    </article>
+  </template>
+  <dialog id="help" aria-labelledby="help-title" class="panel">
+    <form method="dialog"><button aria-label="閉じる" class="close"><svg><use href="#icon-cross"/></svg></button></form>
+    <h2 id="help-title">モテ度TVの遊び方</h2>
+    <p>名前を入れて、審査員を選んだら収録スタート！ ニックネームや絵文字も歓迎です。</p>
+    <dl>
+      <dt><img src="assets/normal.svg" alt="">ノーマル</dt><dd>モテビが0〜100%で採点。同じ名前なら何度やっても同じ点数です。</dd>
+      <dt><img src="assets/praise.svg" alt="">接待</dt><dd>ホメ星が全力でヨイショ。満点の壁は、すでに撤去しました。</dd>
+      <dt><img src="assets/insult.svg" alt="">辛辣</dt><dd>デビ辛がマイナス査定。苦情は結果画面の「異議あり！」まで。</dd>
+      <dt><svg><use href="#icon-battle"/></svg>モテ度対決</dt><dd>ふたりの名前で得点勝負。審査員は公平なはずのモテビです。</dd>
+    </dl>
+    <p class="fine">科学的根拠はありません。名前はブラウザ内で処理し、保存しません。共有時は名前を載せるか選べます。</p>
+  </dialog>
+  <dialog id="excuse" aria-labelledby="excuse-title" class="panel">
+    <form method="dialog"><button aria-label="閉じる" class="close"><svg><use href="#icon-cross"/></svg></button></form>
+    <img src="assets/host.svg" alt="">
+    <h2 id="excuse-title">異議を受け付けました</h2>
+    <p aria-live="polite"></p>
+    <button type="button" class="secondary" id="again">それでも異議あり！</button>
+  </dialog>
+  <dialog id="share" aria-labelledby="share-title" class="panel">
+    <form method="dialog"><button aria-label="閉じる" class="close"><svg><use href="#icon-cross"/></svg></button></form>
+    <h2 id="share-title">結果をシェア</h2>
+    <img id="card" alt="保存する結果カードのプレビュー">
+    <label class="privacy"><input type="checkbox" id="include"><span>名前を共有・保存に含める</span></label>
+    <p class="fine" id="notice"></p>
+    <div class="links">
+      <button type="button" id="x">𝕏 でシェア</button>
+      <button type="button" id="line">LINEで送る</button>
+      <button type="button" id="copy"><svg><use href="#icon-copy"/></svg>URLコピー</button>
+      <button type="button" id="native"><svg><use href="#icon-share"/></svg>端末で共有</button>
+      <a download="motedo-tv.png" class="secondary" id="save"><svg><use href="#icon-download"/></svg>結果画像を保存</a>
+    </div>
+    <p role="status" id="share-status"></p>
+    <input id="manual" type="text" readonly hidden aria-label="コピーするURL">
+  </dialog>
+  <div id="effects" aria-hidden="true"></div>
+  <p id="status" role="status"></p>
 </body>
 </html>
